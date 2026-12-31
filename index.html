@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#17251d"><meta name="description" content="The Last Colony — a beekeeping survival strategy game.">
+  <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css"><title>The Last Colony</title>
+</head>
+<body>
+  <header class="topbar"><div class="brand"><div class="brand-mark">✳</div><div><div class="eyebrow">A COLONY SURVIVAL GAME</div><h1>The Last Colony</h1></div></div><div class="top-actions"><span id="seasonBadge" class="season">SPRING · DAY 1</span><button id="soundBtn" class="icon-btn" aria-label="Toggle sound" title="Sound is off">♪</button><button id="resetBtn" class="icon-btn" title="Start a new colony" aria-label="Start a new colony">↻</button></div></header>
+  <main>
+    <section class="stats" aria-label="Colony status">
+      <div class="stat"><span>👑 Queen</span><strong id="queenStatus">Healthy</strong><small id="queenAge">Year 1 · laying</small></div>
+      <div class="stat"><span>🐝 Population</span><strong id="population">120</strong><small id="populationTrend">workers</small></div>
+      <div class="stat"><span>🍯 Honey</span><strong id="honey">18</strong><small>stores · units</small></div>
+      <div class="stat"><span>🌼 Pollen</span><strong id="pollen">12</strong><small>stores · units</small></div>
+      <div class="stat"><span>🧬 Colony health</span><strong id="health">92%</strong><small id="healthNote">Good condition</small></div>
+    </section>
+
+    <section class="game-layout">
+      <div class="main-column">
+        <section class="scene panel">
+          <div class="scene-head"><div><div class="eyebrow">YOUR APIARY</div><h2 id="sceneTitle">A new season begins</h2></div><div class="weather" id="weather">☀️ Mild · 16°C</div></div>
+          <div class="landscape" id="landscape">
+            <div class="sun"></div><div class="cloud cloud-one"></div><div class="cloud cloud-two"></div>
+            <div class="distant-hills"></div><div class="flower-field"><span>✿</span><span>✾</span><span>✿</span><span>✽</span><span>✿</span><span>✾</span><span>✿</span></div>
+            <div class="hive-wrap"><div class="hive-roof"></div><div class="hive-box"><div class="hive-entrance"></div><div class="hive-label">THE LAST COLONY</div></div><div class="hive-base"></div><div class="bee-flight">🐝　🐝　·　🐝</div></div>
+            <div class="ground"></div><div class="scene-caption"><span class="live-dot"></span> Colony activity <b id="activityText">Steady</b></div>
+          </div>
+          <div class="scene-footer"><div><span class="muted">DAY</span><strong id="dayNumber">01</strong></div><div><span class="muted">SEASON</span><strong id="seasonName">Spring</strong></div><div><span class="muted">NEXT EVENT</span><strong id="nextEvent">Summer in 29 days</strong></div><button id="nextDayBtn" class="primary-btn">Next day <span>→</span></button></div>
+        </section>
+
+        <section class="panel workforce">
+          <div class="section-head"><div><div class="eyebrow">COLONY MANAGEMENT</div><h2>Assign your workers</h2><p>Choose how your worker bees spend the day. Unassigned bees help maintain the hive.</p></div><div class="available"><strong id="availableWorkers">120</strong><span>workers</span></div></div>
+          <div class="roles" id="roles">
+            <div class="role" data-role="foragers"><div class="role-icon">🌻</div><div class="role-info"><strong>Foragers</strong><small>Collect nectar and pollen</small><div class="role-output" id="foragerOutput">+ honey · + pollen</div></div><div class="stepper"><button data-change="-10" aria-label="Remove 10 foragers">−</button><strong id="foragersCount">45</strong><button data-change="10" aria-label="Add 10 foragers">+</button></div></div>
+            <div class="role" data-role="nurses"><div class="role-icon">🍼</div><div class="role-info"><strong>Nurse bees</strong><small>Feed and care for brood</small><div class="role-output">Supports healthy population growth</div></div><div class="stepper"><button data-change="-10" aria-label="Remove 10 nurses">−</button><strong id="nursesCount">30</strong><button data-change="10" aria-label="Add 10 nurses">+</button></div></div>
+            <div class="role" data-role="builders"><div class="role-icon">🧱</div><div class="role-info"><strong>Builders</strong><small>Draw comb and maintain the hive</small><div class="role-output">Builds capacity · uses wax</div></div><div class="stepper"><button data-change="-10" aria-label="Remove 10 builders">−</button><strong id="buildersCount">20</strong><button data-change="10" aria-label="Add 10 builders">+</button></div></div>
+            <div class="role" data-role="guards"><div class="role-icon">🛡️</div><div class="role-info"><strong>Guards</strong><small>Defend the entrance</small><div class="role-output">Reduces losses from pests and robbers</div></div><div class="stepper"><button data-change="-10" aria-label="Remove 10 guards">−</button><strong id="guardsCount">15</strong><button data-change="10" aria-label="Add 10 guards">+</button></div></div>
+          </div>
+          <div class="allocation-foot"><span id="allocationMessage">All workers allocated</span><button id="autoAssignBtn" class="text-btn">Auto balance ↗</button></div>
+        </section>
+      </div>
+
+      <aside class="side-column">
+        <section class="panel objectives"><div class="eyebrow">COLONY PRIORITIES</div><h2>Survive the year</h2><p>Keep your colony fed, healthy and strong enough to face winter.</p><div class="objective"><div class="objective-top"><span>Food reserves</span><strong id="foodGoal">30 / 60</strong></div><div class="progress"><i id="foodProgress" style="width:50%"></i></div></div><div class="objective"><div class="objective-top"><span>Colony health</span><strong id="healthGoal">92 / 100</strong></div><div class="progress"><i id="healthProgress" style="width:92%"></i></div></div><div class="objective"><div class="objective-top"><span>Hive capacity</span><strong id="capacityGoal">200 / 300</strong></div><div class="progress"><i id="capacityProgress" style="width:67%"></i></div></div><div class="hint" id="priorityHint">💡 Build your food stores while spring forage is available.</div></section>
+        <section class="panel resources"><div class="eyebrow">COLONY STORES</div><h2>Resources</h2><div class="resource-row"><span>🍯 Honey</span><strong id="resHoney">18</strong></div><div class="resource-row"><span>🌾 Pollen</span><strong id="resPollen">12</strong></div><div class="resource-row"><span>🕯️ Wax</span><strong id="resWax">8</strong></div><div class="resource-row"><span>💧 Water</span><strong id="resWater">10</strong></div><div class="resource-row"><span>🛡️ Propolis</span><strong id="resPropolis">4</strong></div></section>
+        <section class="panel threat"><div class="threat-head"><div><div class="eyebrow">HIVE WATCH</div><h2>Threat level</h2></div><span id="threatBadge" class="threat-badge low">LOW</span></div><div class="threat-meter"><i id="threatMeter" style="width:18%"></i></div><div class="threat-detail"><span>🕷️ Varroa pressure</span><strong id="varroa">18%</strong></div><div class="threat-detail"><span>🐝 Robbing risk</span><strong id="robbing">Low</strong></div><button id="inspectBtn" class="secondary-btn">Inspect colony</button></section>
+        <section class="panel log"><div class="log-head"><div class="eyebrow">FIELD JOURNAL</div><span>RECENT</span></div><div id="journal"><p><time>Day 1</time> Your new colony is settling in. The queen has started laying.</p></div></section>
+      </aside>
+    </section>
+    <footer class="footer"><span>THE LAST COLONY</span><span>Every bee matters. Every season counts.</span><span>Prototype 0.1</span></footer>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-card"><button id="closeModal" class="modal-close" aria-label="Close">×</button><div class="eyebrow">FIELD REPORT</div><h2 id="modalTitle">Colony inspection</h2><div id="modalContent"></div><button id="modalOk" class="primary-btn">Back to the apiary</button></div></div>
+  <script src="app.js"></script>
+</body></html>
