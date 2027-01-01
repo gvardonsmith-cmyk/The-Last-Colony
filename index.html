@@ -1,81 +1,97 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>The Last Colony</title>
 <style>
-body{margin:0;background:#1f2a17;color:#fff3cf;font:14px system-ui,sans-serif;text-align:center;user-select:none;-webkit-user-select:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-#res{padding:6px;font-weight:700}#msg{min-height:20px;padding:2px 6px}
+body{margin:0;background:#1f2a17;color:#fff3cf;font:13px system-ui,sans-serif;text-align:center;user-select:none;-webkit-user-select:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#res{padding:5px;font-weight:700}#msg{min-height:34px;padding:2px 6px}
 canvas{display:block;margin:auto;width:min(100vw,calc((100vh - 220px)*.75));aspect-ratio:3/4;background:#5c8a3c;touch-action:none}
-button{margin:3px;padding:9px 8px;border:0;border-radius:8px;background:#f3b72f;color:#2b1d00;font-weight:700}
-small{display:block;font-weight:400;font-size:11px}
+button{margin:2px;padding:8px;border:0;border-radius:8px;background:#f3b72f;color:#2b1d00;font-weight:700}small{display:block;font-weight:400;font-size:10px}
 </style></head><body>
 <div id="res"></div><canvas id="c" width="360" height="480"></canvas><div id="msg"></div>
-<div>
 <button id="all">Select all</button><button id="idle">Select idle</button>
-<button id="bee">New bee<small>15 nectar 10 pollen</small></button>
-<button id="brood">Brood comb<small>40 nectar 15 propolis</small></button>
-<button id="guard">Guard post<small>30 nectar 30 propolis</small></button>
-<button id="royal">Royal chamber<small>400 nectar 300 pollen 200 propolis 150 water</small></button>
+<button id="bee">Hatch bee<small>10 nectar 5 pollen</small></button>
+<button id="comb">Comb +5<small>30 nectar 10 propolis</small></button>
+<button id="guard">Guard post<small>25 nectar 20 propolis</small></button>
+<button id="swarm">Swarm<small>10 bees, 60 nectar 40 pollen</small></button>
 <button id="pause">Pause</button><button id="new">Restart</button>
-</div>
 <script>
 const $=id=>document.getElementById(id),x=$('c').getContext('2d');
-const HIVE={x:180,y:240};
-const COST={bee:{nectar:15,pollen:10},brood:{nectar:40,propolis:15},guard:{nectar:30,propolis:30},royal:{nectar:400,pollen:300,propolis:200,water:150}};
+const SEASONS=['Spring','Summer','Autumn','Winter'],LENGTH=150;
+const COST={bee:{nectar:10,pollen:5},comb:{nectar:30,propolis:10},guard:{nectar:25,propolis:20},swarm:{nectar:60,pollen:40}};
 const ICON={nectar:'🌺',pollen:'🌼',propolis:'🌲',water:'💧'};
-let R,bees,nodes,wasps,builds,cap,hp,time,wave,upkeep,placing,drag,over,paused,queue,train;
-const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-const say=t=>$('msg').textContent=t;
-function addBee(){bees.push({x:HIVE.x+Math.random()*40-20,y:HIVE.y+Math.random()*40-20,hp:20,job:null,load:0,type:null,work:0,sel:false,tx:null})}
-function reset(){R={nectar:50,pollen:30,propolis:0,water:30};bees=[];wasps=[];builds=[];cap=10;hp=200;time=0;wave=60;upkeep=10;placing=null;drag=null;over=false;paused=false;queue=0;train=0;
-nodes=[['nectar',55,70],['pollen',305,70],['propolis',55,410],['water',305,410],['nectar',320,240],['pollen',40,240]].map(([type,x,y])=>({type,x,y,amt:150}));
-for(let i=0;i<5;i++)addBee();$('pause').textContent='Pause';say('Tap Select all, then tap a flower, tree or water.')}
-function pay(k){const c=COST[k];if(Object.keys(c).some(r=>R[r]<c[r])){say('Not enough resources.');return false}for(const r in c)R[r]-=c[r];return true}
-function move(b,p,dt,s=65){const d=dist(b,p);if(d<=s*dt){b.x=p.x;b.y=p.y;return true}b.x+=(p.x-b.x)/d*s*dt;b.y+=(p.y-b.y)/d*s*dt;return d<14}
-function nearest(b,list,max){let best=null,d=max;for(const o of list){const n=dist(b,o);if(n<d){d=n;best=o}}return best}
+const FOE={wasp:{hp:25,dps:3,speed:30,size:1},euro:{hp:70,dps:6,speed:26,size:1.5},asian:{hp:170,dps:10,speed:34,size:1.8}};
+let R,hives,bees,guards,foes,posts,nodes,level,time,wave,upkeep,extra,asian,placing,drag,over,paused,hatch;
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),say=t=>$('msg').textContent=t;
+const nearest=(p,list,max)=>{let best=null;for(const o of list){const d=dist(p,o);if(d<max){max=d;best=o}}return best};
+const cap=()=>hives.length*10+extra;
+const addHive=(px,py,old)=>hives.push({x:px,y:py,hp:200,larva:1,t:0,old});
+const addBee=h=>bees.push({x:h.x+Math.random()*30-15,y:h.y+20,hp:20,node:null,foe:null,tx:null,load:0,type:null,work:0,sel:false});
+function reset(){R={nectar:40,pollen:20,propolis:0,water:20};hives=[];bees=[];guards=[];foes=[];posts=[];hatch=[];extra=0;level=0;placing=drag=null;over=paused=false;
+nodes=[['nectar',50,60],['pollen',310,60],['propolis',50,420],['water',310,420],['nectar',325,240],['pollen',35,240],['water',180,35],['propolis',180,445]].map(([type,px,py])=>({type,x:px,y:py,amt:150}));
+addHive(180,240,false);addBee(hives[0]);addBee(hives[0]);startSeason();$('pause').textContent='Pause';say('Your queen has 2 workers. Select all, then tap a flower.')}
+function startSeason(){time=0;wave=45;upkeep=15;asian=false}
+function pay(c){if(Object.keys(c).some(r=>R[r]<c[r])){say('Not enough: '+Object.entries(c).map(([r,n])=>n+' '+r).join(', '));return false}for(const r in c)R[r]-=c[r];return true}
+function move(b,p,dt,s){const d=dist(b,p);if(d<=s*dt){b.x=p.x;b.y=p.y;return true}b.x+=(p.x-b.x)/d*s*dt;b.y+=(p.y-b.y)/d*s*dt;return d<14}
+function spawn(type){const side=Math.random()*4|0,px=side===0?0:side===1?360:Math.random()*360,py=side===2?0:side===3?480:Math.random()*480,hp=FOE[type].hp*(1+level*.15);foes.push({type,x:px,y:py,hp,max:hp})}
+function attack(){const n=1+(time/60|0)+(level/2|0);for(let i=0;i<n;i++)spawn(Math.random()<.12+level*.05?'euro':'wasp');say('Wasps incoming!')}
 function updateBee(b,dt){
-if(b.job&&b.job.wasp){if(b.job.wasp.hp<=0){b.job=null;return}if(move(b,b.job.wasp,dt,80))b.job.wasp.hp-=5*dt;return}
-if(b.job&&b.job.node){const n=b.job.node;
-if(b.load&&(b.load>=5||b.type!==n.type||n.amt<1)){if(move(b,HIVE,dt)){R[b.type]+=b.load;b.load=0}return}
-if(n.amt<1)return;
-if(move(b,n,dt)){b.work+=dt;if(b.work>=.4){b.work=0;b.type=n.type;b.load++;n.amt--}}return}
-if(b.tx){if(move(b,b.tx,dt))b.tx=null;return}
-const w=nearest(b,wasps,70);if(w)b.job={wasp:w}}
-function spawnWave(){const n=1+Math.floor(time/90);for(let i=0;i<n;i++){const left=Math.random()<.5;wasps.push({x:left?0:360,y:100+Math.random()*280,hp:30})}say('🐝 Wasps are attacking! Tap one to fight it.')}
+if(b.foe){if(b.foe.hp<=0)b.foe=null;else{if(move(b,b.foe,dt,80))b.foe.hp-=5*dt;return}}
+if(b.node){const n=b.node;if(b.load&&(b.load>=6||b.type!==n.type||n.amt<1)){const h=nearest(b,hives,999);if(move(b,h,dt,75)){R[b.type]+=b.load;b.load=0}}else if(n.amt>=1&&move(b,n,dt,75)){b.work+=dt;if(b.work>=.25){b.work=0;b.type=n.type;b.load++;n.amt--}}return}
+if(b.tx){if(move(b,b.tx,dt,75))b.tx=null;return}
+b.foe=nearest(b,foes,60)}
 function update(dt){time+=dt;
-if((wave-=dt)<=0){spawnWave();wave=40}
-if(queue){train+=dt;if(train>=4){train=0;queue--;addBee()}}
-if((upkeep-=dt)<=0){upkeep=10;const need=Math.ceil(bees.length/4);for(const r of ['water','nectar']){if(R[r]>=need)R[r]-=need;else{R[r]=0;bees.pop();say('A bee died. Collect more '+r+'.')}}}
-for(const n of nodes)n.amt=Math.min(150,n.amt+dt*.6);
-for(const b of bees)updateBee(b,dt);
-for(const w of wasps){const b=nearest(w,bees,22);if(b)b.hp-=4*dt;else if(move(w,HIVE,dt,22))hp-=3*dt}
-for(const o of builds){if(o.left>0){o.left-=dt;if(o.left<=0){if(o.type==='brood')cap+=5;if(o.type==='royal'){over=true;say('👑 You won! The colony has a new royal line.')}}}else if(o.type==='guard'){const w=nearest(o,wasps,90);if(w)w.hp-=7*dt}}
-bees=bees.filter(b=>b.hp>0);wasps=wasps.filter(w=>w.hp>0);
-if(hp<=0||(!bees.length&&!queue)){over=true;say('The colony has fallen. Tap Restart.')}}
+if((wave-=dt)<=0){attack();wave=Math.max(18,32-level*2)}
+if(!asian&&time>(level?75:110)){asian=true;for(let i=0;i<=(level/3|0);i++)spawn('asian');say('An Asian hornet, the apex predator! Mass your bees on it.')}
+if(time>=LENGTH){level++;foes=[];guards=[];for(const h of hives)h.hp=200;R.nectar+=40;R.propolis+=20;say(`Season survived! Level ${level+1}: ${SEASONS[level%4]}. Guard posts can now reach level ${Math.min(5,level+2)}.`);startSeason()}
+if((upkeep-=dt)<=0){upkeep=15;const need=Math.floor(bees.length/5);for(const r of ['nectar','water']){if(R[r]>=need)R[r]-=need;else{R[r]=0;bees.pop();say('A bee died. Collect more '+r+'.')}}}
+const grow=level%4===3?2:5;for(const n of nodes)n.amt=Math.min(150,n.amt+grow*dt);
+for(const h of hives){h.hp=Math.min(200,h.hp+dt);if(h.larva<3&&(h.t+=dt)>=6){h.t=0;h.larva++}}
+for(const e of hatch)if((e.t-=dt)<=0)addBee(hives.includes(e.h)?e.h:hives[0]||{x:180,y:240});hatch=hatch.filter(e=>e.t>0);
+for(const b of bees){updateBee(b,dt);b.hp=Math.min(20,b.hp+dt)}
+for(const f of foes){const s=FOE[f.type],prey=nearest(f,guards.concat(bees),f.type==='asian'?70:22);if(prey){if(move(f,prey,dt,s.speed))prey.hp-=s.dps*dt}else{const h=nearest(f,hives,999);if(h&&move(f,h,dt,s.speed))h.hp-=s.dps*dt}}
+for(const p of posts){p.cd-=dt;if(p.cd<=0&&guards.filter(g=>g.post===p).length<2+p.lv*2&&nearest(p,foes,60+p.lv*20)){guards.push({x:p.x,y:p.y,hp:8+p.lv*4,post:p});p.cd=.5}}
+for(const g of guards){const f=nearest(g.post,foes,60+g.post.lv*20);if(f){if(move(g,f,dt,95))f.hp-=(1+g.post.lv*.7)*dt}else if(move(g,g.post,dt,95))g.hp=0}
+bees=bees.filter(b=>b.hp>0);guards=guards.filter(g=>g.hp>0);foes=foes.filter(f=>f.hp>0);
+if(hives.some(h=>h.hp<=0)){hives=hives.filter(h=>h.hp>0);say('A colony has been destroyed!')}
+if(!hives.length||(!bees.length&&!hatch.length&&(R.nectar<10||R.pollen<5))){over=true;say('The colony has fallen. Tap Restart.')}}
 function text(t,px,py,size){x.font=size+'px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText(t,px,py)}
-function hex(px,py,r,fill){x.beginPath();for(let i=0;i<6;i++){const a=Math.PI/3*i;x.lineTo(px+r*Math.cos(a),py+r*Math.sin(a))}x.closePath();x.fillStyle=fill;x.fill();x.strokeStyle='#6b4300';x.stroke()}
-function draw(){x.clearRect(0,0,360,480);
-if(placing){x.fillStyle='#ffffff22';x.beginPath();x.arc(HIVE.x,HIVE.y,110,0,7);x.fill()}
-for(const n of nodes){text(ICON[n.type],n.x,n.y,34);text(n.type+' '+Math.floor(n.amt),n.x,n.y+27,11)}
-hex(HIVE.x,HIVE.y,30,'#f3b72f');text('🏠',HIVE.x,HIVE.y,26);text('Hive '+Math.ceil(hp),HIVE.x,HIVE.y+36,11);
-for(const o of builds){hex(o.x,o.y,17,o.left>0?'#a9935c':'#ffd45c');text(o.left>0?Math.ceil(o.left)+'s':{brood:'🥚',guard:'🛡️',royal:'👑'}[o.type],o.x,o.y,14)}
-for(const b of bees){if(b.sel){x.strokeStyle='#fff';x.beginPath();x.arc(b.x,b.y,10,0,7);x.stroke()}text('🐝',b.x,b.y,15)}
-for(const w of wasps){x.fillStyle='#c0261c';x.beginPath();x.arc(w.x,w.y,11,0,7);x.fill();text('W',w.x,w.y,12)}
+function oval(px,py,rx,ry,c){x.fillStyle=c;x.beginPath();x.ellipse(px,py,rx,ry,0,0,7);x.fill()}
+function ring(px,py,r,c){x.strokeStyle=c;x.beginPath();x.arc(px,py,r,0,7);x.stroke()}
+function drawFoe(f){const t=f.type,s=FOE[t].size,near=nearest(f,hives,999);x.save();x.translate(f.x,f.y);if(near&&near.x<f.x)x.scale(-1,1);x.scale(s,s);
+x.strokeStyle=t==='asian'?'#ffd21f':'#221';x.lineWidth=1;for(const i of [-3,1,5]){x.beginPath();x.moveTo(i,2);x.lineTo(i-3,9);x.stroke()}
+oval(0,-7,4,7,'#ffffff99');oval(4,-6,3,6,'#ffffff77');
+oval(-7,1,8,5,t==='asian'?'#17110d':'#ffd21f');x.fillStyle=t==='asian'?'#f59a16':'#17110d';if(t==='asian')x.fillRect(-12,-3,4,8);else for(const i of [-11,-7,-3])x.fillRect(i,-3,2,8);
+x.beginPath();x.moveTo(-14,0);x.lineTo(-19,2);x.lineTo(-14,3);x.fillStyle='#17110d';x.fill();
+oval(3,0,4,4,t==='euro'?'#8a2f12':'#17110d');oval(9,-1,3.5,3.5,t==='wasp'?'#ffd21f':t==='euro'?'#e8a020':'#d9741a');oval(10,-2,1,1.5,'#000');x.restore();
+x.fillStyle='#d33';x.fillRect(f.x-12,f.y-22,24*f.hp/f.max,3)}
+function draw(){x.clearRect(0,0,360,480);x.lineWidth=1;
+for(const n of nodes){text(ICON[n.type],n.x,n.y,30);text(Math.floor(n.amt),n.x,n.y+23,10)}
+for(const h of hives){if(placing==='guard')ring(h.x,h.y,100,'#fff8');oval(h.x,h.y,24,28,'#d99a25');for(const i of [-14,-4,6,16]){x.fillStyle='#8a5a10';x.fillRect(h.x-21,h.y+i,42,2)}oval(h.x,h.y+12,6,7,'#3a2400');text('👑',h.x,h.y-30,14);text((h.old?'Old queen ':'Queen ')+Math.ceil(h.hp),h.x,h.y+37,10);text('●'.repeat(h.larva),h.x,h.y-5,10)}
+for(const p of posts){ring(p.x,p.y,60+p.lv*20,'#fff3');oval(p.x,p.y,13,13,'#7a4b12');text('🛡️',p.x,p.y,14);text('Lv'+p.lv,p.x,p.y+19,10)}
+for(const b of bees){if(b.sel)ring(b.x,b.y,10,'#fff');text('🐝',b.x,b.y,14)}
+for(const g of guards)text('🐝',g.x+Math.random()*6-3,g.y+Math.random()*6-3,10);
+foes.forEach(drawFoe);
 if(drag&&drag.box){x.strokeStyle='#fff';x.strokeRect(drag.a.x,drag.a.y,drag.b.x-drag.a.x,drag.b.y-drag.a.y)}
-$('res').textContent=`🌺 ${Math.floor(R.nectar)}  🌼 ${Math.floor(R.pollen)}  🌲 ${Math.floor(R.propolis)}  💧 ${Math.floor(R.water)}  🐝 ${bees.length}/${cap}  ⚠️ ${Math.ceil(wave)}s`}
+$('res').textContent=`🌺${R.nectar|0} 🌼${R.pollen|0} 🌲${R.propolis|0} 💧${R.water|0} 🐝${bees.length}/${cap()} · ${SEASONS[level%4]} L${level+1} ${Math.ceil(LENGTH-time)}s`}
+function place(p){if(nearest(p,hives,placing==='swarm'?95:45)||nearest(p,posts,30)||nearest(p,nodes,35))return say('Too close to something. Try another spot.');
+if(placing==='guard'){if(!nearest(p,hives,100))return say('Build within a circle around a hive.');if(pay(COST.guard))posts.push({x:p.x,y:p.y,lv:1,cd:0})}
+else{if(nearest(p,hives,190)===null)return say('Settle closer to your colonies.');if(pay(COST.swarm)){addHive(p.x,p.y,true);const h=hives[hives.length-1];bees.slice(0,bees.length/2|0).forEach(b=>{b.node=b.foe=null;b.tx={x:h.x,y:h.y+30}});say('The old queen has swarmed to a new home.');for(const o of hives)o.old=o===h}}placing=null}
 function pos(e){const r=$('c').getBoundingClientRect();return{x:(e.clientX-r.left)*360/r.width,y:(e.clientY-r.top)*480/r.height}}
 $('c').onpointerdown=e=>{$('c').setPointerCapture(e.pointerId);const p=pos(e);drag={a:p,b:p,box:false}};
 $('c').onpointermove=e=>{if(drag){drag.b=pos(e);if(dist(drag.a,drag.b)>12)drag.box=true}};
 $('c').onpointercancel=()=>drag=null;
-$('c').onpointerup=e=>{if(!drag)return;const p=pos(e),d=drag;drag=null;if(over||paused)return;
-if(placing){if(dist(p,HIVE)>110||dist(p,HIVE)<45||builds.some(o=>dist(o,p)<32))return say('Place it inside the circle, on an empty spot.');if(pay(placing))builds.push({type:placing,x:p.x,y:p.y,left:placing==='royal'?30:8});placing=null;return}
+$('c').onpointerup=e=>{if(!drag)return;const p=pos(e),d=drag;drag=null;if(over||paused)return;if(placing)return place(p);
 if(d.box){const [x1,x2]=[d.a.x,p.x].sort((a,b)=>a-b),[y1,y2]=[d.a.y,p.y].sort((a,b)=>a-b);for(const b of bees)b.sel=b.x>=x1&&b.x<=x2&&b.y>=y1&&b.y<=y2;return}
-const sel=bees.filter(b=>b.sel),w=nearest(p,wasps,28),n=nearest(p,nodes,34),one=nearest(p,bees,14);
-if(sel.length&&(w||n)){for(const b of sel){b.job=w?{wasp:w}:{node:n};b.sel=false}say(w?'Attack!':'Collecting '+n.type+'.')}
-else if(one){one.sel=!one.sel}
-else for(const b of sel){b.job=null;b.tx={x:p.x+Math.random()*24-12,y:p.y+Math.random()*24-12};b.sel=false}};
+const sel=bees.filter(b=>b.sel),f=nearest(p,foes,30),n=nearest(p,nodes,32),post=nearest(p,posts,18),one=nearest(p,bees,13);
+if(sel.length&&(f||n)){for(const b of sel){b.foe=f;b.node=f?b.node:n;b.tx=null;b.sel=false}say(f?'Attack!':'Collecting '+n.type+'.')}
+else if(post){const max=Math.min(5,level+2),c={nectar:30*post.lv,propolis:25*post.lv};if(post.lv>=max)say('Survive the season to unlock more levels.');else if(pay(c)){post.lv++;say('Guard post is now level '+post.lv+'.')}}
+else if(one)one.sel=!one.sel;
+else for(const b of sel){b.node=b.foe=null;b.tx={x:p.x+Math.random()*24-12,y:p.y+Math.random()*24-12};b.sel=false}};
 $('all').onclick=()=>bees.forEach(b=>b.sel=true);
-$('idle').onclick=()=>bees.forEach(b=>b.sel=!b.job);
-$('bee').onclick=()=>{if(over||paused)return;if(bees.length+queue>=cap)return say('Build brood comb to make room.');if(pay('bee')){queue++;say('A new bee is growing.')}};
-for(const k of ['brood','guard','royal'])$(k).onclick=()=>{if(over||paused)return;if(k==='royal'&&builds.some(o=>o.type==='royal'))return;placing=k;say('Tap inside the circle to build.')};
+$('idle').onclick=()=>bees.forEach(b=>b.sel=!b.node&&!b.foe);
+$('bee').onclick=()=>{if(over||paused)return;const h=hives.find(h=>h.larva);if(bees.length+hatch.length>=cap())return say('No room. Build comb or swarm.');if(!h)return say('Waiting for the queen to lay a larva.');if(pay(COST.bee)){h.larva--;hatch.push({h,t:3})}};
+$('comb').onclick=()=>{if(!over&&!paused&&pay(COST.comb)){extra+=5;say('New comb built. Room for 5 more bees.')}};
+$('guard').onclick=()=>{if(over||paused)return;placing='guard';say('Tap inside a circle to place. Tap a post later to upgrade it.')};
+$('swarm').onclick=()=>{if(over||paused)return;if(hives.length>=3)return say('Three colonies is the most.');if(bees.length<10)return say('You need 10 bees to swarm.');placing='swarm';say('Tap open ground for the old queen’s new home.')};
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Resume':'Pause'};
 $('new').onclick=reset;
 let last=performance.now();
