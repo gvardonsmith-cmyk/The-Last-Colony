@@ -7,7 +7,7 @@ canvas{display:block;margin:auto;width:min(100vw,calc((100vh - 220px)*.75));aspe
 button{margin:2px;padding:8px;border:0;border-radius:8px;background:#f3b72f;color:#2b1d00;font-weight:700}small{display:block;font-weight:400;font-size:10px}[hidden]{display:none}
 </style></head><body>
 <div id="res"></div><canvas id="c" width="360" height="480"></canvas><div id="msg"></div>
-<div id="out"><button id="all">Select all</button><button id="idle">Select idle</button><button id="cluster">Cluster</button>
+<div id="out"><button id="enter">Go inside hive</button><button id="all">Select all</button><button id="idle">Select idle</button><button id="cluster">Cluster</button>
 <button id="guard">Guard post<small>25 nectar 20 propolis</small></button><button id="swarm">Swarm<small>10 bees, 60 nectar 40 pollen</small></button></div>
 <div id="in" hidden><button id="honey">Fill honey cell<small>20 nectar</small></button><button id="bee">Raise bee<small>10 nectar 5 pollen</small></button><button id="auto"></button>
 <button id="comb">Comb +5 bees<small>30 nectar 10 propolis</small></button><button id="ins">Insulate<small>20 propolis</small></button><button id="back">Back outside</button></div>
@@ -18,16 +18,16 @@ const SEASONS=['Spring','Summer','Autumn','Winter'],LENGTH=120,OUT=[18,26,12,2],
 const COST={bee:{nectar:10,pollen:5},comb:{nectar:30,propolis:10},guard:{nectar:25,propolis:20},swarm:{nectar:60,pollen:40},honey:{nectar:20},ins:{propolis:20}};
 const ICON={nectar:'🌺',pollen:'🌼',propolis:'🌲',water:'💧'};
 const FOE={wasp:{hp:25,dps:3,speed:30,size:1},euro:{hp:70,dps:6,speed:26,size:1.5},asian:{hp:170,dps:10,speed:34,size:1.8}};
-let R,hives,bees,guards,foes,posts,nodes,level,time,wave,upkeep,extra,asian,placing,drag,over,paused,hatch,inside,auto;
+let R,hives,bees,guards,foes,posts,nodes,level,time,wave,upkeep,extra,asian,placing,drag,over,paused,hatch,inside,auto,visit=0;
 const S=()=>level%4,winter=()=>S()===3;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),say=t=>$('msg').textContent=t;
 const nearest=(p,list,max)=>{let best=null;for(const o of list){const d=dist(p,o);if(d<max){max=d;best=o}}return best};
 const cap=()=>hives.length*10+extra;
 const addHive=(px,py,old)=>hives.push({x:px,y:py,hp:200,larva:1,t:0,old,q:0,temp:35,ins:false});
-const addBee=h=>bees.push({x:h.x+Math.random()*30-15,y:h.y+20,hp:20,life:100+Math.random()*50,node:null,foe:null,tx:null,load:0,type:null,work:0,sel:false});
+const addBee=h=>bees.push({x:h.x+Math.random()*70-35,y:h.y+30+Math.random()*20,hp:20,life:100+Math.random()*50,node:null,foe:null,tx:null,load:0,type:null,work:0,sel:false});
 function reset(){R={nectar:40,pollen:20,propolis:0,water:20,honey:0};hives=[];bees=[];guards=[];foes=[];posts=[];hatch=[];extra=0;level=0;placing=drag=inside=null;over=paused=false;auto=true;
 nodes=[['nectar',50,60],['pollen',310,60],['propolis',50,420],['water',310,420],['nectar',325,240],['pollen',35,240],['water',180,35],['propolis',180,445]].map(([type,px,py])=>({type,x:px,y:py,amt:150}));
-addHive(180,240,true);addBee(hives[0]);addBee(hives[0]);startSeason();view(null);$('pause').textContent='Pause';say('Send your 2 workers to forage. Tap the hive to go inside.')}
+addHive(180,240,true);addBee(hives[0]);addBee(hives[0]);startSeason();view(null);$('pause').textContent='Pause';say('Tap the hive to select its bees, then tap a flower.')}
 function startSeason(){time=0;wave=45;upkeep=15;asian=false}
 function view(h){inside=h;placing=null;$('in').hidden=!h;$('out').hidden=!!h;$('auto').textContent='Auto brood: '+(auto?'on':'off')}
 function pay(c){if(Object.keys(c).some(r=>R[r]<c[r])){say('Not enough: '+Object.entries(c).map(([r,n])=>n+' '+r).join(', '));return false}for(const r in c)R[r]-=c[r];return true}
@@ -46,7 +46,7 @@ if(time>=LENGTH){level++;foes=[];guards=[];startSeason();if(winter()){hatch=[];s
 if((upkeep-=dt)<=0){upkeep=15;const need=Math.floor(bees.length/5);for(const r of winter()?['water']:['nectar','water']){if(R[r]>=need)R[r]-=need;else{R[r]=0;bees.pop();say('A bee died. Collect more '+r+'.')}}}
 if(winter())R.honey=Math.max(0,R.honey-bees.length*.006*dt);
 for(const n of nodes){const water=n.type==='water';n.amt=Math.min(water?150:MAX[S()],n.amt+(water?5:GROW[S()])*dt)}
-for(const h of hives){h.hp=Math.min(200,h.hp+dt);const near=bees.filter(b=>!b.node&&dist(b,h)<45).length;
+for(const h of hives){h.hp=Math.min(200,h.hp+dt);const near=bees.filter(b=>!b.node&&dist(b,h)<60).length;
 const target=winter()?Math.min(35,OUT[3]+near*(R.honey>0?4.5:1)+(h.ins?6:0)):35;h.temp+=(target-h.temp)*dt*.1;if(h.temp<34)h.hp-=(35-h.temp)*.15*dt+dt;
 if(h.q>0){if((h.q-=dt)<=0)say('A new queen has emerged.')}else if(!winter()){if(h.larva<3&&(h.t+=dt)>=[5,5,9][S()]){h.t=0;h.larva++}if(auto&&h.larva&&R.nectar>=10&&R.pollen>=5&&bees.length+hatch.length<cap())raise(h)}}
 for(const e of hatch)if((e.t-=dt)<=0&&hives.length)addBee(hives.includes(e.h)?e.h:hives[0]);hatch=hatch.filter(e=>e.t>0);
@@ -75,9 +75,9 @@ $('res').textContent=`🌺${R.nectar|0} 🌼${R.pollen|0} 🌲${R.propolis|0} �
 if(inside)return drawInside(inside);
 if(winter()){x.fillStyle='#dfe9f0';x.fillRect(0,0,360,480)}else if(S()===2){x.fillStyle='#96702f';x.fillRect(0,0,360,480)}
 for(const n of nodes){text(ICON[n.type],n.x,n.y,30);x.fillStyle='#0008';x.fillRect(n.x-14,n.y+16,28,13);text(n.amt|0,n.x,n.y+23,10)}
-for(const h of hives){if(placing==='guard')ring(h.x,h.y,100,'#333');oval(h.x,h.y,24,28,'#d99a25');for(const i of [-14,-4,6,16]){x.fillStyle='#8a5a10';x.fillRect(h.x-21,h.y+i,42,2)}oval(h.x,h.y+12,6,7,'#3a2400');text(h.q>0?'🥚':'👑',h.x,h.y-36,14);x.fillStyle='#000a';x.fillRect(h.x-34,h.y+30,68,14);text(`${Math.ceil(h.hp)}hp ${h.temp|0}°C`,h.x,h.y+37,10)}
+for(const h of hives){if(placing==='guard')ring(h.x,h.y,100,'#333');oval(h.x,h.y,24,28,'#d99a25');for(const i of [-14,-4,6,16]){x.fillStyle='#8a5a10';x.fillRect(h.x-21,h.y+i,42,2)}oval(h.x,h.y+12,6,7,'#3a2400');text(h.q>0?'🥚':'👑',h.x,h.y-36,14);x.fillStyle='#000a';x.fillRect(h.x-34,h.y+55,68,14);text(`${Math.ceil(h.hp)}hp ${h.temp|0}°C`,h.x,h.y+62,10)}
 for(const p of posts){ring(p.x,p.y,60+p.lv*20,'#fff5');oval(p.x,p.y,13,13,'#7a4b12');text('🛡️',p.x,p.y,14);text('Lv'+p.lv,p.x,p.y+19,10)}
-for(const b of bees){if(b.sel)ring(b.x,b.y,10,'#000');x.globalAlpha=b.life<20?.5:1;text('🐝',b.x,b.y,14);x.globalAlpha=1}
+for(const b of bees){if(b.sel){oval(b.x,b.y,11,11,'#fff9')}x.globalAlpha=b.life<20?.5:1;text('🐝',b.x,b.y,16);x.globalAlpha=1}
 for(const g of guards)text('🐝',g.x+Math.random()*6-3,g.y+Math.random()*6-3,10);
 foes.forEach(drawFoe);
 if(drag&&drag.box){x.strokeStyle='#000';x.strokeRect(drag.a.x,drag.a.y,drag.b.x-drag.a.x,drag.b.y-drag.a.y)}}
@@ -90,15 +90,16 @@ $('c').onpointermove=e=>{if(drag){drag.b=pos(e);if(dist(drag.a,drag.b)>12)drag.b
 $('c').onpointercancel=()=>drag=null;
 $('c').onpointerup=e=>{if(!drag)return;const p=pos(e),d=drag;drag=null;if(over||paused||inside)return;if(placing)return place(p);
 if(d.box){const [x1,x2]=[d.a.x,p.x].sort((a,b)=>a-b),[y1,y2]=[d.a.y,p.y].sort((a,b)=>a-b);for(const b of bees)b.sel=b.x>=x1&&b.x<=x2&&b.y>=y1&&b.y<=y2;return}
-const sel=bees.filter(b=>b.sel),f=nearest(p,foes,30),n=nearest(p,nodes,32),post=nearest(p,posts,18),hive=nearest(p,hives,28),one=nearest(p,bees,13);
+const sel=bees.filter(b=>b.sel),f=nearest(p,foes,30),n=nearest(p,nodes,32),post=nearest(p,posts,18),hive=nearest(p,hives,30),one=nearest(p,bees,22);
 if(sel.length&&(f||n)){for(const b of sel){b.foe=f;b.node=f?b.node:n;b.tx=null;b.sel=false}say(f?'Attack!':'Collecting '+n.type+'.')}
 else if(post){const max=Math.min(5,level+2),c={nectar:30*post.lv,propolis:25*post.lv};if(post.lv>=max)say('Survive the season to unlock more levels.');else if(pay(c)){post.lv++;say('Guard post is now level '+post.lv+'.')}}
-else if(hive&&!sel.length)view(hive);
+else if(hive){for(const b of bees)b.sel=dist(b,hive)<60;say('Bees at this hive selected. Tap a target.')}
 else if(one)one.sel=!one.sel;
 else for(const b of sel){b.node=b.foe=null;b.tx={x:p.x+Math.random()*24-12,y:p.y+Math.random()*24-12};b.sel=false}};
 const act=(id,fn)=>$(id).onclick=()=>{if(!over&&!paused)fn()};
+act('enter',()=>view(hives[visit++%hives.length]));
 act('all',()=>bees.forEach(b=>b.sel=true));act('idle',()=>bees.forEach(b=>b.sel=!b.node&&!b.foe));
-act('cluster',()=>{bees.forEach((b,i)=>{const h=hives[i%hives.length];b.node=b.foe=null;b.sel=false;b.tx={x:h.x+Math.random()*40-20,y:h.y+Math.random()*40-20}});say('Bees are clustering around the hives.')});
+act('cluster',()=>{bees.forEach((b,i)=>{const h=hives[i%hives.length];b.node=b.foe=null;b.sel=false;b.tx={x:h.x+Math.random()*50-25,y:h.y+Math.random()*50-10}});say('Bees are clustering around the hives.')});
 act('guard',()=>{placing='guard';say('Tap inside a circle to place. Tap a post later to upgrade it.')});
 act('swarm',()=>{if(winter())return say('Bees do not swarm in winter.');if(hives.length>=3)return say('Three colonies is the most.');if(bees.length<10)return say('You need 10 bees to swarm.');placing='swarm';say('Tap open ground for the old queen’s new home.')});
 act('honey',()=>{if(R.honey>=48)return say('The comb is full.');if(pay(COST.honey))R.honey++});
