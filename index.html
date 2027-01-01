@@ -27,7 +27,7 @@ const addHive=(px,py,old)=>hives.push({x:px,y:py,hp:200,larva:1,t:0,old,q:0,temp
 const addBee=h=>bees.push({x:h.x+Math.random()*70-35,y:h.y+30+Math.random()*20,hp:20,life:100+Math.random()*50,node:null,foe:null,tx:null,load:0,type:null,work:0,sel:false});
 function reset(){R={nectar:40,pollen:20,propolis:0,water:20,honey:0};hives=[];bees=[];guards=[];foes=[];posts=[];hatch=[];extra=0;level=0;placing=drag=inside=null;over=paused=false;auto=true;
 nodes=[['nectar',50,60],['pollen',310,60],['propolis',50,420],['water',310,420],['nectar',325,240],['pollen',35,240],['water',180,35],['propolis',180,445]].map(([type,px,py])=>({type,x:px,y:py,amt:150}));
-addHive(180,240,true);addBee(hives[0]);addBee(hives[0]);startSeason();view(null);$('pause').textContent='Pause';say('Tap the hive to select its bees, then tap a flower.')}
+addHive(180,240,true);addBee(hives[0]);addBee(hives[0]);startSeason();view(null);$('pause').textContent='Pause';say('Tap a bee to select it, then tap a flower.')}
 function startSeason(){time=0;wave=45;upkeep=15;asian=false}
 function view(h){inside=h;placing=null;$('in').hidden=!h;$('out').hidden=!!h;$('auto').textContent='Auto brood: '+(auto?'on':'off')}
 function pay(c){if(Object.keys(c).some(r=>R[r]<c[r])){say('Not enough: '+Object.entries(c).map(([r,n])=>n+' '+r).join(', '));return false}for(const r in c)R[r]-=c[r];return true}
@@ -90,12 +90,11 @@ $('c').onpointermove=e=>{if(drag){drag.b=pos(e);if(dist(drag.a,drag.b)>12)drag.b
 $('c').onpointercancel=()=>drag=null;
 $('c').onpointerup=e=>{if(!drag)return;const p=pos(e),d=drag;drag=null;if(over||paused||inside)return;if(placing)return place(p);
 if(d.box){const [x1,x2]=[d.a.x,p.x].sort((a,b)=>a-b),[y1,y2]=[d.a.y,p.y].sort((a,b)=>a-b);for(const b of bees)b.sel=b.x>=x1&&b.x<=x2&&b.y>=y1&&b.y<=y2;return}
-const sel=bees.filter(b=>b.sel),f=nearest(p,foes,30),n=nearest(p,nodes,32),post=nearest(p,posts,18),hive=nearest(p,hives,30),one=nearest(p,bees,22);
+const sel=bees.filter(b=>b.sel),f=nearest(p,foes,30),n=nearest(p,nodes,32),post=nearest(p,posts,18),one=nearest(p,bees,22);
 if(sel.length&&(f||n)){for(const b of sel){b.foe=f;b.node=f?b.node:n;b.tx=null;b.sel=false}say(f?'Attack!':'Collecting '+n.type+'.')}
-else if(post){const max=Math.min(5,level+2),c={nectar:30*post.lv,propolis:25*post.lv};if(post.lv>=max)say('Survive the season to unlock more levels.');else if(pay(c)){post.lv++;say('Guard post is now level '+post.lv+'.')}}
-else if(hive){for(const b of bees)b.sel=dist(b,hive)<60;say('Bees at this hive selected. Tap a target.')}
 else if(one)one.sel=!one.sel;
-else for(const b of sel){b.node=b.foe=null;b.tx={x:p.x+Math.random()*24-12,y:p.y+Math.random()*24-12};b.sel=false}};
+else if(post){const max=Math.min(5,level+2),c={nectar:30*post.lv,propolis:25*post.lv};if(post.lv>=max)say('Survive the season to unlock more levels.');else if(pay(c)){post.lv++;say('Guard post is now level '+post.lv+'.')}}
+else if(!nearest(p,hives,30))for(const b of sel){b.node=b.foe=null;b.tx={x:p.x+Math.random()*24-12,y:p.y+Math.random()*24-12};b.sel=false}};
 const act=(id,fn)=>$(id).onclick=()=>{if(!over&&!paused)fn()};
 act('enter',()=>view(hives[visit++%hives.length]));
 act('all',()=>bees.forEach(b=>b.sel=true));act('idle',()=>bees.forEach(b=>b.sel=!b.node&&!b.foe));
