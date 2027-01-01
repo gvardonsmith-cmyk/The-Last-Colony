@@ -1,57 +1,85 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#17251d"><meta name="description" content="The Last Colony — a beekeeping survival strategy game.">
-  <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css"><title>The Last Colony</title>
-</head>
-<body>
-  <header class="topbar"><div class="brand"><div class="brand-mark">✳</div><div><div class="eyebrow">A COLONY SURVIVAL GAME</div><h1>The Last Colony</h1></div></div><div class="top-actions"><span id="seasonBadge" class="season">SPRING · DAY 1</span><button id="soundBtn" class="icon-btn" aria-label="Toggle sound" title="Sound is off">♪</button><button id="resetBtn" class="icon-btn" title="Start a new colony" aria-label="Start a new colony">↻</button></div></header>
-  <main>
-    <section class="stats" aria-label="Colony status">
-      <div class="stat"><span>👑 Queen</span><strong id="queenStatus">Healthy</strong><small id="queenAge">Year 1 · laying</small></div>
-      <div class="stat"><span>🐝 Population</span><strong id="population">120</strong><small id="populationTrend">workers</small></div>
-      <div class="stat"><span>🍯 Honey</span><strong id="honey">18</strong><small>stores · units</small></div>
-      <div class="stat"><span>🌼 Pollen</span><strong id="pollen">12</strong><small>stores · units</small></div>
-      <div class="stat"><span>🧬 Colony health</span><strong id="health">92%</strong><small id="healthNote">Good condition</small></div>
-    </section>
-
-    <section class="game-layout">
-      <div class="main-column">
-        <section class="scene panel">
-          <div class="scene-head"><div><div class="eyebrow">YOUR APIARY</div><h2 id="sceneTitle">A new season begins</h2></div><div class="weather" id="weather">☀️ Mild · 16°C</div></div>
-          <div class="landscape" id="landscape">
-            <div class="sun"></div><div class="cloud cloud-one"></div><div class="cloud cloud-two"></div>
-            <div class="distant-hills"></div><div class="flower-field"><span>✿</span><span>✾</span><span>✿</span><span>✽</span><span>✿</span><span>✾</span><span>✿</span></div>
-            <div class="hive-wrap"><div class="hive-roof"></div><div class="hive-box"><div class="hive-entrance"></div><div class="hive-label">THE LAST COLONY</div></div><div class="hive-base"></div><div class="bee-flight">🐝　🐝　·　🐝</div></div>
-            <div class="ground"></div><div class="scene-caption"><span class="live-dot"></span> Colony activity <b id="activityText">Steady</b></div>
-          </div>
-          <div class="scene-footer"><div><span class="muted">DAY</span><strong id="dayNumber">01</strong></div><div><span class="muted">SEASON</span><strong id="seasonName">Spring</strong></div><div><span class="muted">NEXT EVENT</span><strong id="nextEvent">Summer in 29 days</strong></div><button id="nextDayBtn" class="primary-btn">Next day <span>→</span></button></div>
-        </section>
-
-        <section class="panel workforce">
-          <div class="section-head"><div><div class="eyebrow">COLONY MANAGEMENT</div><h2>Assign your workers</h2><p>Choose how your worker bees spend the day. Unassigned bees help maintain the hive.</p></div><div class="available"><strong id="availableWorkers">120</strong><span>workers</span></div></div>
-          <div class="roles" id="roles">
-            <div class="role" data-role="foragers"><div class="role-icon">🌻</div><div class="role-info"><strong>Foragers</strong><small>Collect nectar and pollen</small><div class="role-output" id="foragerOutput">+ honey · + pollen</div></div><div class="stepper"><button data-change="-10" aria-label="Remove 10 foragers">−</button><strong id="foragersCount">45</strong><button data-change="10" aria-label="Add 10 foragers">+</button></div></div>
-            <div class="role" data-role="nurses"><div class="role-icon">🍼</div><div class="role-info"><strong>Nurse bees</strong><small>Feed and care for brood</small><div class="role-output">Supports healthy population growth</div></div><div class="stepper"><button data-change="-10" aria-label="Remove 10 nurses">−</button><strong id="nursesCount">30</strong><button data-change="10" aria-label="Add 10 nurses">+</button></div></div>
-            <div class="role" data-role="builders"><div class="role-icon">🧱</div><div class="role-info"><strong>Builders</strong><small>Draw comb and maintain the hive</small><div class="role-output">Builds capacity · uses wax</div></div><div class="stepper"><button data-change="-10" aria-label="Remove 10 builders">−</button><strong id="buildersCount">20</strong><button data-change="10" aria-label="Add 10 builders">+</button></div></div>
-            <div class="role" data-role="guards"><div class="role-icon">🛡️</div><div class="role-info"><strong>Guards</strong><small>Defend the entrance</small><div class="role-output">Reduces losses from pests and robbers</div></div><div class="stepper"><button data-change="-10" aria-label="Remove 10 guards">−</button><strong id="guardsCount">15</strong><button data-change="10" aria-label="Add 10 guards">+</button></div></div>
-          </div>
-          <div class="allocation-foot"><span id="allocationMessage">All workers allocated</span><button id="autoAssignBtn" class="text-btn">Auto balance ↗</button></div>
-        </section>
-      </div>
-
-      <aside class="side-column">
-        <section class="panel objectives"><div class="eyebrow">COLONY PRIORITIES</div><h2>Survive the year</h2><p>Keep your colony fed, healthy and strong enough to face winter.</p><div class="objective"><div class="objective-top"><span>Food reserves</span><strong id="foodGoal">30 / 60</strong></div><div class="progress"><i id="foodProgress" style="width:50%"></i></div></div><div class="objective"><div class="objective-top"><span>Colony health</span><strong id="healthGoal">92 / 100</strong></div><div class="progress"><i id="healthProgress" style="width:92%"></i></div></div><div class="objective"><div class="objective-top"><span>Hive capacity</span><strong id="capacityGoal">200 / 300</strong></div><div class="progress"><i id="capacityProgress" style="width:67%"></i></div></div><div class="hint" id="priorityHint">💡 Build your food stores while spring forage is available.</div></section>
-        <section class="panel resources"><div class="eyebrow">COLONY STORES</div><h2>Resources</h2><div class="resource-row"><span>🍯 Honey</span><strong id="resHoney">18</strong></div><div class="resource-row"><span>🌾 Pollen</span><strong id="resPollen">12</strong></div><div class="resource-row"><span>🕯️ Wax</span><strong id="resWax">8</strong></div><div class="resource-row"><span>💧 Water</span><strong id="resWater">10</strong></div><div class="resource-row"><span>🛡️ Propolis</span><strong id="resPropolis">4</strong></div></section>
-        <section class="panel threat"><div class="threat-head"><div><div class="eyebrow">HIVE WATCH</div><h2>Threat level</h2></div><span id="threatBadge" class="threat-badge low">LOW</span></div><div class="threat-meter"><i id="threatMeter" style="width:18%"></i></div><div class="threat-detail"><span>🕷️ Varroa pressure</span><strong id="varroa">18%</strong></div><div class="threat-detail"><span>🐝 Robbing risk</span><strong id="robbing">Low</strong></div><button id="inspectBtn" class="secondary-btn">Inspect colony</button></section>
-        <section class="panel log"><div class="log-head"><div class="eyebrow">FIELD JOURNAL</div><span>RECENT</span></div><div id="journal"><p><time>Day 1</time> Your new colony is settling in. The queen has started laying.</p></div></section>
-      </aside>
-    </section>
-    <footer class="footer"><span>THE LAST COLONY</span><span>Every bee matters. Every season counts.</span><span>Prototype 0.1</span></footer>
-  </main>
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-card"><button id="closeModal" class="modal-close" aria-label="Close">×</button><div class="eyebrow">FIELD REPORT</div><h2 id="modalTitle">Colony inspection</h2><div id="modalContent"></div><button id="modalOk" class="primary-btn">Back to the apiary</button></div></div>
-  <script src="app.js"></script>
-</body></html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>The Last Colony</title>
+<style>
+body{margin:0;background:#1f2a17;color:#fff3cf;font:14px system-ui,sans-serif;text-align:center;user-select:none;-webkit-user-select:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#res{padding:6px;font-weight:700}#msg{min-height:20px;padding:2px 6px}
+canvas{display:block;margin:auto;width:min(100vw,calc((100vh - 220px)*.75));aspect-ratio:3/4;background:#5c8a3c;touch-action:none}
+button{margin:3px;padding:9px 8px;border:0;border-radius:8px;background:#f3b72f;color:#2b1d00;font-weight:700}
+small{display:block;font-weight:400;font-size:11px}
+</style></head><body>
+<div id="res"></div><canvas id="c" width="360" height="480"></canvas><div id="msg"></div>
+<div>
+<button id="all">Select all</button><button id="idle">Select idle</button>
+<button id="bee">New bee<small>15 nectar 10 pollen</small></button>
+<button id="brood">Brood comb<small>40 nectar 15 propolis</small></button>
+<button id="guard">Guard post<small>30 nectar 30 propolis</small></button>
+<button id="royal">Royal chamber<small>400 nectar 300 pollen 200 propolis 150 water</small></button>
+<button id="pause">Pause</button><button id="new">Restart</button>
+</div>
+<script>
+const $=id=>document.getElementById(id),x=$('c').getContext('2d');
+const HIVE={x:180,y:240};
+const COST={bee:{nectar:15,pollen:10},brood:{nectar:40,propolis:15},guard:{nectar:30,propolis:30},royal:{nectar:400,pollen:300,propolis:200,water:150}};
+const ICON={nectar:'🌺',pollen:'🌼',propolis:'🌲',water:'💧'};
+let R,bees,nodes,wasps,builds,cap,hp,time,wave,upkeep,placing,drag,over,paused,queue,train;
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const say=t=>$('msg').textContent=t;
+function addBee(){bees.push({x:HIVE.x+Math.random()*40-20,y:HIVE.y+Math.random()*40-20,hp:20,job:null,load:0,type:null,work:0,sel:false,tx:null})}
+function reset(){R={nectar:50,pollen:30,propolis:0,water:30};bees=[];wasps=[];builds=[];cap=10;hp=200;time=0;wave=60;upkeep=10;placing=null;drag=null;over=false;paused=false;queue=0;train=0;
+nodes=[['nectar',55,70],['pollen',305,70],['propolis',55,410],['water',305,410],['nectar',320,240],['pollen',40,240]].map(([type,x,y])=>({type,x,y,amt:150}));
+for(let i=0;i<5;i++)addBee();$('pause').textContent='Pause';say('Tap Select all, then tap a flower, tree or water.')}
+function pay(k){const c=COST[k];if(Object.keys(c).some(r=>R[r]<c[r])){say('Not enough resources.');return false}for(const r in c)R[r]-=c[r];return true}
+function move(b,p,dt,s=65){const d=dist(b,p);if(d<=s*dt){b.x=p.x;b.y=p.y;return true}b.x+=(p.x-b.x)/d*s*dt;b.y+=(p.y-b.y)/d*s*dt;return d<14}
+function nearest(b,list,max){let best=null,d=max;for(const o of list){const n=dist(b,o);if(n<d){d=n;best=o}}return best}
+function updateBee(b,dt){
+if(b.job&&b.job.wasp){if(b.job.wasp.hp<=0){b.job=null;return}if(move(b,b.job.wasp,dt,80))b.job.wasp.hp-=5*dt;return}
+if(b.job&&b.job.node){const n=b.job.node;
+if(b.load&&(b.load>=5||b.type!==n.type||n.amt<1)){if(move(b,HIVE,dt)){R[b.type]+=b.load;b.load=0}return}
+if(n.amt<1)return;
+if(move(b,n,dt)){b.work+=dt;if(b.work>=.4){b.work=0;b.type=n.type;b.load++;n.amt--}}return}
+if(b.tx){if(move(b,b.tx,dt))b.tx=null;return}
+const w=nearest(b,wasps,70);if(w)b.job={wasp:w}}
+function spawnWave(){const n=1+Math.floor(time/90);for(let i=0;i<n;i++){const left=Math.random()<.5;wasps.push({x:left?0:360,y:100+Math.random()*280,hp:30})}say('🐝 Wasps are attacking! Tap one to fight it.')}
+function update(dt){time+=dt;
+if((wave-=dt)<=0){spawnWave();wave=40}
+if(queue){train+=dt;if(train>=4){train=0;queue--;addBee()}}
+if((upkeep-=dt)<=0){upkeep=10;const need=Math.ceil(bees.length/4);for(const r of ['water','nectar']){if(R[r]>=need)R[r]-=need;else{R[r]=0;bees.pop();say('A bee died. Collect more '+r+'.')}}}
+for(const n of nodes)n.amt=Math.min(150,n.amt+dt*.6);
+for(const b of bees)updateBee(b,dt);
+for(const w of wasps){const b=nearest(w,bees,22);if(b)b.hp-=4*dt;else if(move(w,HIVE,dt,22))hp-=3*dt}
+for(const o of builds){if(o.left>0){o.left-=dt;if(o.left<=0){if(o.type==='brood')cap+=5;if(o.type==='royal'){over=true;say('👑 You won! The colony has a new royal line.')}}}else if(o.type==='guard'){const w=nearest(o,wasps,90);if(w)w.hp-=7*dt}}
+bees=bees.filter(b=>b.hp>0);wasps=wasps.filter(w=>w.hp>0);
+if(hp<=0||(!bees.length&&!queue)){over=true;say('The colony has fallen. Tap Restart.')}}
+function text(t,px,py,size){x.font=size+'px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText(t,px,py)}
+function hex(px,py,r,fill){x.beginPath();for(let i=0;i<6;i++){const a=Math.PI/3*i;x.lineTo(px+r*Math.cos(a),py+r*Math.sin(a))}x.closePath();x.fillStyle=fill;x.fill();x.strokeStyle='#6b4300';x.stroke()}
+function draw(){x.clearRect(0,0,360,480);
+if(placing){x.fillStyle='#ffffff22';x.beginPath();x.arc(HIVE.x,HIVE.y,110,0,7);x.fill()}
+for(const n of nodes){text(ICON[n.type],n.x,n.y,34);text(n.type+' '+Math.floor(n.amt),n.x,n.y+27,11)}
+hex(HIVE.x,HIVE.y,30,'#f3b72f');text('🏠',HIVE.x,HIVE.y,26);text('Hive '+Math.ceil(hp),HIVE.x,HIVE.y+36,11);
+for(const o of builds){hex(o.x,o.y,17,o.left>0?'#a9935c':'#ffd45c');text(o.left>0?Math.ceil(o.left)+'s':{brood:'🥚',guard:'🛡️',royal:'👑'}[o.type],o.x,o.y,14)}
+for(const b of bees){if(b.sel){x.strokeStyle='#fff';x.beginPath();x.arc(b.x,b.y,10,0,7);x.stroke()}text('🐝',b.x,b.y,15)}
+for(const w of wasps){x.fillStyle='#c0261c';x.beginPath();x.arc(w.x,w.y,11,0,7);x.fill();text('W',w.x,w.y,12)}
+if(drag&&drag.box){x.strokeStyle='#fff';x.strokeRect(drag.a.x,drag.a.y,drag.b.x-drag.a.x,drag.b.y-drag.a.y)}
+$('res').textContent=`🌺 ${Math.floor(R.nectar)}  🌼 ${Math.floor(R.pollen)}  🌲 ${Math.floor(R.propolis)}  💧 ${Math.floor(R.water)}  🐝 ${bees.length}/${cap}  ⚠️ ${Math.ceil(wave)}s`}
+function pos(e){const r=$('c').getBoundingClientRect();return{x:(e.clientX-r.left)*360/r.width,y:(e.clientY-r.top)*480/r.height}}
+$('c').onpointerdown=e=>{$('c').setPointerCapture(e.pointerId);const p=pos(e);drag={a:p,b:p,box:false}};
+$('c').onpointermove=e=>{if(drag){drag.b=pos(e);if(dist(drag.a,drag.b)>12)drag.box=true}};
+$('c').onpointercancel=()=>drag=null;
+$('c').onpointerup=e=>{if(!drag)return;const p=pos(e),d=drag;drag=null;if(over||paused)return;
+if(placing){if(dist(p,HIVE)>110||dist(p,HIVE)<45||builds.some(o=>dist(o,p)<32))return say('Place it inside the circle, on an empty spot.');if(pay(placing))builds.push({type:placing,x:p.x,y:p.y,left:placing==='royal'?30:8});placing=null;return}
+if(d.box){const [x1,x2]=[d.a.x,p.x].sort((a,b)=>a-b),[y1,y2]=[d.a.y,p.y].sort((a,b)=>a-b);for(const b of bees)b.sel=b.x>=x1&&b.x<=x2&&b.y>=y1&&b.y<=y2;return}
+const sel=bees.filter(b=>b.sel),w=nearest(p,wasps,28),n=nearest(p,nodes,34),one=nearest(p,bees,14);
+if(sel.length&&(w||n)){for(const b of sel){b.job=w?{wasp:w}:{node:n};b.sel=false}say(w?'Attack!':'Collecting '+n.type+'.')}
+else if(one){one.sel=!one.sel}
+else for(const b of sel){b.job=null;b.tx={x:p.x+Math.random()*24-12,y:p.y+Math.random()*24-12};b.sel=false}};
+$('all').onclick=()=>bees.forEach(b=>b.sel=true);
+$('idle').onclick=()=>bees.forEach(b=>b.sel=!b.job);
+$('bee').onclick=()=>{if(over||paused)return;if(bees.length+queue>=cap)return say('Build brood comb to make room.');if(pay('bee')){queue++;say('A new bee is growing.')}};
+for(const k of ['brood','guard','royal'])$(k).onclick=()=>{if(over||paused)return;if(k==='royal'&&builds.some(o=>o.type==='royal'))return;placing=k;say('Tap inside the circle to build.')};
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Resume':'Pause'};
+$('new').onclick=reset;
+let last=performance.now();
+function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(!paused&&!over)update(dt);draw();requestAnimationFrame(loop)}
+reset();requestAnimationFrame(loop);
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
